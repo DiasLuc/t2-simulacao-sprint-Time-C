@@ -12,8 +12,13 @@ exports.create = (req, res) => {
   }
   const sala = salaService.getAll().find(s => s.id === salaId);
   if (!sala) return res.status(404).json({ error: 'Sala não encontrada.' });
-  const agendamento = agendamentoService.create(salaId, responsavel, inicio, fim);
-  res.status(201).json(agendamento);
+  try {
+    const agendamento = agendamentoService.create(salaId, responsavel, inicio, fim);
+    return res.status(201).json(agendamento);
+  } catch (err) {
+    const status = err.status || 500;
+    return res.status(status).json({ error: err.message });
+  }
 };
 
 exports.delete = (req, res) => {
